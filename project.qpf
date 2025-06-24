@@ -1,0 +1,69 @@
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.std_logic_arith.all;
+use ieee.std_logic_unsigned.all;
+
+entity project23 is
+port( start,endy,clk : in std_logic;
+      watermotor,fertmotor,ledstageone,ledstagetwo : out std_logic);
+end project23;
+
+Architecture behaviour of project23 is
+type state is (A,B,C);
+signal custate : state := A;
+signal timee: Integer  := 0;
+constant stage1: INTEGER := 500000000;
+constant stage2 :INTEGER := 150000000;
+BEGIN 
+process(clk)
+begin 
+if (rising_edge(clk)) Then 
+  if endy='0' then
+     custate <=A;
+     timee<=0;
+  else
+      if custate=A then 
+         if start='0'then 
+         custate<= B;
+         timee<=0;
+         end if;
+      else
+         if custate=B then
+           if timee<=stage1 then
+           timee<=timee+1;
+           else
+           custate<=C;
+           timee<=0;
+           end if;
+         elsif custate = C then
+           if timee<=stage2 then
+           timee <= timee + 1;
+           else
+           custate <= A;
+           timee <= 0;
+           end if;
+         end if;
+      end if;
+  end if;
+END IF;
+end Process;
+
+Process(custate)
+begin
+watermotor<='0';
+fertmotor<='0';
+ledstageone<='0';
+ledstagetwo<='0';
+if custate = B then
+watermotor<='1';
+ledstageone<='1';
+elsif custate = C then
+fertmotor<='1';
+ledstagetwo<='1';
+end if;
+end Process;
+end behaviour;
+
+
+
+      
