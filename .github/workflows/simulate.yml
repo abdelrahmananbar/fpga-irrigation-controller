@@ -1,0 +1,17 @@
+name: simulate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testbench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ghdl
+      - name: Run the testbench
+        run: |
+          ghdl -a --std=08 irrigation_controller.vhd irrigation_controller_tb.vhd
+          ghdl -e --std=08 irrigation_controller_tb
+          ghdl -r --std=08 irrigation_controller_tb
