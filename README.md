@@ -1,8 +1,8 @@
 # FPGA irrigation controller
 
-An automatic plant‑watering controller written in VHDL for the Terasic **DE10‑Lite** board (Intel MAX 10 FPGA). Press start and it runs the water pump, then the fertilizer pump, lighting an LED for each stage, then waits for the next start. A stop button cancels the cycle at any point.
+An automatic plant‑watering controller written in VHDL for the Terasic **DE10‑Lite** board (Altera MAX 10 FPGA). Press start and it runs the water pump, then the fertilizer pump, lighting an LED for each stage, then waits for the next start. A stop button cancels the cycle at any point.
 
-This was a six‑person team project for the Digital System Design course (CSEN 605) at the German University in Cairo, Winter 2024. The brief asked for the design to run a physical model from the board's I/O, after simulating it first.
+This was a six‑person team project for the Digital System Design course (CSEN 605) at the German University in Cairo, Winter 2024. The brief asked for the design to run a physical model from the board's I/O, after simulating it first. We built it in Intel Quartus Prime, simulated it in ModelSim, and ran it on the board.
 
 ## Behavior
 
@@ -37,7 +37,17 @@ The stage lengths are generics, so the testbench can run the same logic with 8�
 
 ![Testbench waveform: a full cycle, then a cycle stopped during watering](docs/waveform.png)
 
-Run it with [GHDL](https://github.com/ghdl/ghdl):
+In ModelSim, from the project folder:
+
+```tcl
+vlib work
+vcom -2008 irrigation_controller.vhd irrigation_controller_tb.vhd
+vsim irrigation_controller_tb
+add wave *
+run 1 us
+```
+
+Without Quartus or ModelSim, the same testbench also runs in the open‑source simulator [GHDL](https://github.com/ghdl/ghdl). GitHub Actions uses it to run the testbench on every push:
 
 ```bash
 ghdl -a --std=08 irrigation_controller.vhd irrigation_controller_tb.vhd
@@ -45,8 +55,6 @@ ghdl -e --std=08 irrigation_controller_tb
 ghdl -r --std=08 irrigation_controller_tb --vcd=wave.vcd
 python docs/plot_waveform.py wave.vcd docs/waveform.png   # optional: redraw the diagram
 ```
-
-GitHub Actions runs the testbench on every push. In ModelSim or Questa, compile both files and simulate `irrigation_controller_tb` for about 1 µs.
 
 ## Running on the board
 
